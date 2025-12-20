@@ -28,9 +28,6 @@ try:
     user_service = UserService(movie_data)
     similarity_service = SimilarityService(movie_data, algorithm_service)
     
-    # Precompute movie similarities to use for item-based recommendations
-    similarity_service.precompute_movie_similarities(algorithm="euclidean")
-    
     # Instantiate controllers
     recommendation_controller = RecommendationController(recommendation_service, similarity_service)
     similarity_controller = SimilarityController(similarity_service)

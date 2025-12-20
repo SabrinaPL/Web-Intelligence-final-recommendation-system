@@ -15,12 +15,6 @@
       >
         Find recommended movies
       </button>
-
-      <button
-        class="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 transition shadow-lg"
-        @click="getRecommendedMovies('item')">
-        Find recommendations, item-based
-      </button>
     </div>
 
     <!-- Dropdown row -->
@@ -117,7 +111,7 @@ onMounted(async () => {
   }));
 });
 
-const getRecommendedMovies = async (method: "user" | "item" = "user") => {
+const getRecommendedMovies = async (method: "user") => {
   if (!selectedUser.value) return;
 
   try {
