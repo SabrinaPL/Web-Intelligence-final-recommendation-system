@@ -29,6 +29,7 @@ dist-ssr
 # data
 backend/src/data/movies_large
 backend/src/data/movies_small
+backend/src/data/MovieLens_100k
 
 # .env
 .env
