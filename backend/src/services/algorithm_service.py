@@ -10,6 +10,8 @@ class AlgorithmService:
         return 1 / (1 + similarity)
     
     def pearson_correlation(self, ratings1, ratings2):
+        n = len(ratings1)
+        
         sum1 = 0
         sum2 = 0
         sum1_squared = 0
@@ -32,5 +34,8 @@ class AlgorithmService:
             (sum1_squared - (sum1 ** 2) / matching_products) *
             (sum2_squared - (sum2 ** 2) / matching_products)
         )
+        
+        if den == 0 or n < 2: # Added to solve 'float division by zero'-bug (if users have zero variance and den becomes 0)
+            return 0
         
         return num / den

@@ -120,14 +120,14 @@ const getRecommendedMovies = async (method: "user") => {
     tableHeaders.value = ["Movie", "ID", "Score"];
 
     tableData.value = data
-      .slice(0, 3)  // Only display top 3
+      // .slice(0, 3)  // Only display top 3
       .map((movie: any) => ({
         title: movie.movie_title,
         id: movie.movie_id,
         score: parseFloat(movie.recommendation_score)
       }));
 
-    resultsText.value = "3";
+    resultsText.value = data.length;
   } catch (err) {
     console.error(err);
     resultsText.value = "Error fetching recommendations";

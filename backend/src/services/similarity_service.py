@@ -24,7 +24,7 @@ class SimilarityService:
             for movie_id in sorted(shared_movies):
                 target_user_ratings.append(user_ratings[movie_id])
                 other_user_ratings.append(other_ratings[movie_id])
-            
+                
             if algorithm == 'pearson':
                 similarity = self.algorithm_service.pearson_correlation(
                     target_user_ratings,
