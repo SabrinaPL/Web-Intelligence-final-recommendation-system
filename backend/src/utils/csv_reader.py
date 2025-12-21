@@ -45,6 +45,8 @@ def read_csv(movies_file, ratings_file):
                 ratings_by_movie[movie_id][user_id] = rating
                 
         print(f"Loaded {len(movies)} movies, {len(users)} users, and ratings for {len(ratings_by_movie)} movies."   )
+        
+        print(ratings_by_movie)
                   
         return users, movies, ratings_by_user, ratings_by_movie
     

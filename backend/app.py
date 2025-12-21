@@ -8,6 +8,7 @@ from src.services.algorithm_service import AlgorithmService
 from src.services.recommendation_service import RecommendationService
 from src.services.user_service import UserService
 from src.services.similarity_service import SimilarityService
+from src.services.movies_filtering_service import MoviesFilteringService
 from src.routes.router import main_blueprint
 from src.routes.api.v1.health import health_blueprint
 from src.routes.api.v1.recommendations_router import create_recommendations_blueprint
@@ -26,6 +27,10 @@ try:
     recommendation_service = RecommendationService(movie_data, algorithm_service)
     user_service = UserService(movie_data)
     similarity_service = SimilarityService(movie_data, algorithm_service)
+    movies_filtering_service = MoviesFilteringService(movie_data)
+    
+    # Test print
+    print(movies_filtering_service.get_movies_num_ratings())
     
     # Instantiate controllers
     recommendation_controller = RecommendationController(recommendation_service, similarity_service)
