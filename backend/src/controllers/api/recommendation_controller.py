@@ -10,6 +10,7 @@ class RecommendationController:
         self.user_id = request.args.get("user_id")
         self.algorithm = request.args.get("algorithm", "euclidean") # Euclidean is default
         method = request.args.get("method", "user") # User-based is default
+        num_ratings = request.args.get("min_rating", "5") # 5 is default for number of ratings
     
         # Validate required params
         if self.user_id is None:
@@ -17,9 +18,8 @@ class RecommendationController:
 
         try:
             if method == "user":
+                # TODO: filter movies by min num of ratings
                 return self.get_recommendations_by_user()
-            elif method == "item":
-                return self.get_recommendations_by_movie()
             else:
                 return jsonify({"error": f"Unknown method '{method}'"}), 400
         except Exception as e:
@@ -40,18 +40,4 @@ class RecommendationController:
         
         except Exception as e:
             return jsonify({"error": str(e)}), 500
-        
-    def get_recommendations_by_movie(self):
-         try:
-             user_id = int(self.user_id)
              
-             similar_movies = self.similarity_service.get_similar_movies() # Fetch the precomputed table of movie similarities
-
-             result = self.recommendation_service.get_recommendations_by_movie(user_id, similar_movies)
-             
-             return jsonify(result), 200
-         
-         except Exception as e:
-             return jsonify({"error": str(e)}), 500
-             
-                     
