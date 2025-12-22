@@ -10,7 +10,7 @@ class RecommendationController:
         user_id = request.args.get("user_id")
         algorithm = request.args.get("algorithm", "euclidean") # Euclidean is default
         method = request.args.get("method", "user") # User-based is default
-        num_ratings = request.args.get("min_rating", 5) # 5 is default for number of ratings
+        min_ratings = request.args.get("min_ratings", 5) # 5 is default for number of ratings
     
         # Validate required params
         if user_id is None:
@@ -21,7 +21,7 @@ class RecommendationController:
                 return self.get_recommendations_by_user(
                     user_id,
                     algorithm,
-                    num_ratings
+                    min_ratings
                 )
             else:
                 return jsonify({"error": f"Unknown method '{method}'"}), 400

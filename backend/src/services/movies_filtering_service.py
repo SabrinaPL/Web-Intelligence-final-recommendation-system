@@ -1,6 +1,3 @@
-# TODO: add logic to filter movies by amount of ratings
-# TODO: calculate the num of ratings per movie
-
 class MoviesFilteringService:
     def __init__(self, movies_data):
         self.ratings_by_movie = movies_data[3]

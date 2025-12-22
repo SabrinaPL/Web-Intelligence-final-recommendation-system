@@ -4,12 +4,6 @@
     <!-- Buttons -->
     <div class="flex flex-wrap gap-4 justify-center mb-10">
       <button
-         class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 transition shadow-lg"
-        @click="getTopMatchingUsers">
-        Find top matching users
-      </button>
-
-      <button
         class="px-5 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 transition shadow-lg"
         @click="getRecommendedMovies('user')"
       >
@@ -36,7 +30,7 @@
 
       <!-- Similarity dropdown -->
       <div class="flex flex-col items-start">
-        <label class="mb-1 text-sm">Similarity:</label>
+        <label class="mb-1 text-sm">Similarity algorithm:</label>
         <select
           v-model="selectedSimilarityAlgo"
           class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500"
@@ -44,6 +38,28 @@
           <option value="pearson">Pearson</option>
           <option value="euclidean">Euclidean</option>
         </select>
+      </div>
+
+      <!-- Min ratings dropdown -->
+      <div class="flex flex-col items-start">
+        <label class="mb-1 text-sm">Min movie ratings:</label>
+          <input
+            type="number"
+            min="1"
+            v-model.number="selectedMinRatings"
+            class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 w-24 focus:ring-2 focus:ring-blue-500"
+          />
+      </div>
+
+      <!-- Show top num of movies textbox -->
+      <div class="flex flex-col items-start">
+        <label class="mb-1 text-sm">Show top results:</label>
+        <input
+          type="number"
+          min="1"
+          v-model.number="topResults"
+          class="bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 w-24 focus:ring-2 focus:ring-blue-500"
+        />
       </div>
 
       <!-- Results textbox -->
@@ -75,12 +91,13 @@
           >
             <td class="px-4 py-3">{{ movie.title }}</td>
             <td class="px-4 py-3">{{ movie.id }}</td>
+            <td class="px-4 py-3">{{ movie.num_ratings }}</td>
             <td class="px-4 py-3">{{ movie.score }}</td>
           </tr>
 
           <!-- If empty -->
           <tr v-if="tableData.length === 0">
-            <td colspan="3" class="text-center py-6 text-gray-400">
+            <td colspan="4" class="text-center py-6 text-gray-400">
               No data available
             </td>
           </tr>
@@ -93,14 +110,16 @@
 
 <script lang="ts" setup>
 import { ref, onMounted } from "vue";
-import { fetchSimilarity, fetchRecommendations, fetchUsers } from "../services/api";
+import { fetchRecommendations, fetchUsers } from "../services/api";
 
 const users = ref<{ id: number; name: string }[]>([]);
 const selectedUser = ref<number | null>(null);
 const selectedSimilarityAlgo = ref<string>("euclidean");
+const selectedMinRatings = ref<number>(3); // Min number of ratings is set to 3 by default
+const topResults = ref<number>(3); // Show top 3 results is set to default
 const resultsText = ref<string>("");
-const tableHeaders = ref(["Movie", "ID", "Score"]);
-const tableData = ref<Array<{ title: string; id: number; score: number }>>([]);
+const tableHeaders = ref(["Movie", "ID", "Num ratings", "Score"]);
+const tableData = ref<Array<{ title: string; id: number; num_ratings: number, score: number }>>([]);
 
 onMounted(async () => {
   const response = await fetchUsers();
@@ -115,45 +134,23 @@ const getRecommendedMovies = async (method: "user") => {
   if (!selectedUser.value) return;
 
   try {
-    const data = await fetchRecommendations(selectedUser.value, selectedSimilarityAlgo.value, method);
+    const data = await fetchRecommendations(selectedUser.value, selectedSimilarityAlgo.value, method, selectedMinRatings.value ?? 1);
 
-    tableHeaders.value = ["Movie", "ID", "Score"];
+    tableHeaders.value = ["Movie", "ID", "Num ratings", "Score"];
 
     tableData.value = data
-      // .slice(0, 3)  // Only display top 3
+      .slice(0, topResults.value)
       .map((movie: any) => ({
         title: movie.movie_title,
         id: movie.movie_id,
+        num_ratings: movie.num_ratings,
         score: parseFloat(movie.recommendation_score)
       }));
 
-    resultsText.value = data.length;
+    resultsText.value = `${tableData.value.length} / ${data.length}`
   } catch (err) {
     console.error(err);
     resultsText.value = "Error fetching recommendations";
-  }
-};
-
-const getTopMatchingUsers = async () => {
-  if (!selectedUser.value) return;
-
-  try {
-    const data = await fetchSimilarity(selectedUser.value, selectedSimilarityAlgo.value);
-
-    tableHeaders.value = ["User", "ID", "Score"];
-
-    tableData.value = data
-      .slice(0, 3)
-      .map((user: any) => ({
-        title: user.name,               
-        id: user.user_id,                
-        score: parseFloat(user.similarity_score)
-      }));
-
-    resultsText.value = "3";
-  } catch (err) {
-    console.error(err);
-    resultsText.value = "Error fetching similarity";
   }
 };
 

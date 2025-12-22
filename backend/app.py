@@ -29,9 +29,6 @@ try:
     user_service = UserService(movie_data)
     similarity_service = SimilarityService(movie_data, algorithm_service)
 
-    # Test print
-    print(movies_filtering_service.get_movies_num_ratings())
-    
     # Instantiate controllers
     recommendation_controller = RecommendationController(recommendation_service, similarity_service)
     similarity_controller = SimilarityController(similarity_service)
