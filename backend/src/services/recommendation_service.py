@@ -35,14 +35,7 @@ class RecommendationService:
                 similarity_sums[movie_id] = (
                     similarity_sums.get(movie_id, 0) + similarity_score
                 )
-                
-        final_recommendation_scores = {
-            movie_id: round(weighted_scores[movie_id] / similarity_sums[movie_id], 4) # I round the score to 4 decimal points
-            for movie_id in weighted_scores
-        }
-                
-        sorted_recommendation_scores = sorted(final_recommendation_scores.items(), key=lambda x: x[1], reverse=True) # Here I sort the recommendation scores in descending order
-        
+                      
         movies_num_ratings = self.movies_filtering_service.get_movies_num_ratings()
         
         result = [
@@ -50,9 +43,17 @@ class RecommendationService:
                 "movie_id": movie_id,
                 "num_ratings": movies_num_ratings[movie_id],
                 "movie_title": self.movies[movie_id],
-                "recommendation_score": recommendation_score
+                "recommendation_score": round(
+                    weighted_scores[movie_id] / similarity_sums[movie_id],
+                    4 # I round the score to 4 decimal points
+                )
             }
-            for movie_id, recommendation_score in sorted_recommendation_scores
+            for movie_id in weighted_scores
         ]
+        
+        result.sort(
+            key=lambda x: (x["recommendation_score"], x["num_ratings"]), # Here I sort by recommendation score first, if equal: sorting is done by num of ratings
+            reverse=True # Sorting in descending order (highest value at the top)
+        )
 
         return result
