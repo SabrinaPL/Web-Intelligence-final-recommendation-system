@@ -15,6 +15,9 @@ class MoviesFilteringService:
     def get_movies_num_ratings(self):
         return self.movies_num_ratings
     
-    def filter_by_min_ratings(self):
-        # TODO: add logic to filter out movies by the requested number of min ratings
-        
+    def filter_movies_by_min_ratings(self, min_ratings):
+        return {
+            movie_id
+            for movie_id, num_ratings in self.movies_num_ratings.items()
+            if num_ratings >= min_ratings
+        }

@@ -7,34 +7,38 @@ class RecommendationController:
         
     def get_recommendations(self):
         # Read query params
-        self.user_id = request.args.get("user_id")
-        self.algorithm = request.args.get("algorithm", "euclidean") # Euclidean is default
+        user_id = request.args.get("user_id")
+        algorithm = request.args.get("algorithm", "euclidean") # Euclidean is default
         method = request.args.get("method", "user") # User-based is default
-        num_ratings = request.args.get("min_rating", "5") # 5 is default for number of ratings
+        num_ratings = request.args.get("min_rating", 5) # 5 is default for number of ratings
     
         # Validate required params
-        if self.user_id is None:
+        if user_id is None:
             return jsonify({"error": "Query parameter 'user_id' is required"}), 400
 
         try:
             if method == "user":
-                # TODO: filter movies by min num of ratings
-                return self.get_recommendations_by_user()
+                return self.get_recommendations_by_user(
+                    user_id,
+                    algorithm,
+                    num_ratings
+                )
             else:
                 return jsonify({"error": f"Unknown method '{method}'"}), 400
         except Exception as e:
             return jsonify({"error": str(e)}), 500
 
-    def get_recommendations_by_user(self):
+    def get_recommendations_by_user(self, user_id, algorithm, min_ratings):
         try:
-            user_id = int(self.user_id)
+            user_id = int(user_id)
+            min_ratings = int(min_ratings)
 
             similar_users = self.similarity_service.get_similar_users(
                 user_id,
-                self.algorithm
+                algorithm
             )
             
-            result = self.recommendation_service.get_recommendations_by_user(user_id, similar_users)
+            result = self.recommendation_service.get_recommendations_by_user(user_id, similar_users, min_ratings)
             
             return jsonify(result), 200
         

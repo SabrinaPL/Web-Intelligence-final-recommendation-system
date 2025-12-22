@@ -24,11 +24,11 @@ try:
 
     # Instantiate and DI-inject necessary dependencies and movie data into services
     algorithm_service = AlgorithmService()
-    recommendation_service = RecommendationService(movie_data, algorithm_service)
+    movies_filtering_service = MoviesFilteringService(movie_data)
+    recommendation_service = RecommendationService(movie_data, algorithm_service, movies_filtering_service)
     user_service = UserService(movie_data)
     similarity_service = SimilarityService(movie_data, algorithm_service)
-    movies_filtering_service = MoviesFilteringService(movie_data)
-    
+
     # Test print
     print(movies_filtering_service.get_movies_num_ratings())
     
