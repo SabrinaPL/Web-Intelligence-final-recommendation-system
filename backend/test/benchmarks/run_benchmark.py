@@ -50,7 +50,7 @@ def main():
     print(f"No cache:  {no_cache_time:.6f}s")
     
     # Save results
-    results_file = "results/benchmark_results.csv"
+    results_file = "test/results/benchmark_results.csv"
     headers = ["user_id", "runs", "no_cache_time"]
     row = {
         "user_id": user_id,
