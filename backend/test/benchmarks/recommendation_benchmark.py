@@ -1,7 +1,7 @@
 import timeit
 # TODO: use timeit to benchmark recommendation time before / after cache (and also add plot graph?)
 
-class BenchmarkRecommendation:
+class RecommendationBenchmark:
     def __init__(self, similarity_service, recommendation_service, user_id):
         self.similarity_service = similarity_service
         self.recommendation_service = recommendation_service
@@ -16,5 +16,10 @@ class BenchmarkRecommendation:
         )
         return recommendations[:5]
 
-    def benchmark_top_5(self, runs=20):
-    
+    def benchmark_top_5(self, runs):
+        statement = lambda: self.get_top_5_recommended_movies()
+
+        total_time = timeit.timeit(statement, number=runs)
+        avg_time = total_time / runs
+
+        return avg_time
