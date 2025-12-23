@@ -115,8 +115,8 @@ import { fetchRecommendations, fetchUsers } from "../services/api";
 const users = ref<{ id: number; name: string }[]>([]);
 const selectedUser = ref<number | null>(null);
 const selectedSimilarityAlgo = ref<string>("euclidean");
-const selectedMinRatings = ref<number>(3); // Min number of ratings is set to 3 by default
-const topResults = ref<number>(3); // Show top 3 results is set to default
+const selectedMinRatings = ref<number>(10); // Min number of ratings is set to 10 by default
+const topResults = ref<number>(5); // Show top 5 results is set to default
 const resultsText = ref<string>("");
 const tableHeaders = ref(["Movie", "ID", "Num ratings", "Score"]);
 const tableData = ref<Array<{ title: string; id: number; num_ratings: number, score: number }>>([]);
