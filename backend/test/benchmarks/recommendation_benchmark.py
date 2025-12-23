@@ -1,5 +1,5 @@
 import timeit
-# TODO: use timeit to benchmark recommendation time before / after cache (and also add plot graph?)
+# TODO: use timeit to benchmark recommendation time before / after cache
 
 class RecommendationBenchmark:
     def __init__(self, similarity_service, recommendation_service, user_id):
