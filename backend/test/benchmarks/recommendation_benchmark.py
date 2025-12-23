@@ -16,7 +16,11 @@ class RecommendationBenchmark:
         )
         return recommendations[:5]
 
-    def benchmark_top_5(self, runs):
+    def benchmark_top_5(self, runs, warmup):
+        if warmup:
+            # Here I want to call the method once to pre-fill the cache (otherwise it can't time cache efficiency)
+            self.get_top_5_recommended_movies()
+        
         statement = lambda: self.get_top_5_recommended_movies()
 
         total_time = timeit.timeit(statement, number=runs)

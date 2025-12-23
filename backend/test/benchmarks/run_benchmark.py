@@ -43,19 +43,21 @@ def main():
     
     runs = 20
 
-    no_cache_time = benchmark.benchmark_top_5(runs)
-    # TODO: add benchmark for cache_time, after cache implementation - add warmup? Save / plot results?
+    no_cache_time = benchmark.benchmark_top_5(runs, warmup=False)
+    with_cache_time = benchmark.benchmark_top_5(runs, warmup=True)
 
     print(f"\nUser {user_id} — Top 5 recommendations")
     print(f"No cache:  {no_cache_time:.6f}s")
+    print(f"With cache: {with_cache_time:.6f}s")
     
     # Save results
     results_file = "test/results/benchmark_results.csv"
-    headers = ["user_id", "runs", "no_cache_time"]
+    headers = ["user_id", "runs", "no_cache_time", "with_cache_time"]
     row = {
         "user_id": user_id,
         "runs": runs,
-        "no_cache_time": f"{no_cache_time:.6f}s"
+        "no_cache_time": f"{no_cache_time:.6f}s",
+        "with_cache_time": f"{with_cache_time:.6f}s"
     }
     save_results_as_csv(results_file, row, headers)
 
