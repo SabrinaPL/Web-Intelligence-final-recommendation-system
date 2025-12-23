@@ -23,52 +23,50 @@ class SimilarityService:
         
         if not shared_movies:
             similarity = 0
-
-        # TODO: calculate similarity and refactor get_similar_users
-        
-
-    def get_similar_users(self, user_id, algorithm=None):
-        user_ratings = self.ratings_by_user[user_id]
-        similarities = {}
-
-        for other_user_id, other_ratings in self.ratings_by_user.items():
-            if other_user_id == user_id: # Skip comparing user with themselves
-                continue
+        else:
+            target_user_ratings = [ratings1[movie] for movie in sorted(shared_movies)]
+            other_user_ratings = [ratings2[movie] for movie in sorted(shared_movies)]
             
-            shared_movies = set(user_ratings.keys()) & set(other_ratings.keys())
-            
-            if not shared_movies:
-                continue # Skip if there are no shared movies (no use in calculating similarity score)
-            
-            target_user_ratings = []
-            other_user_ratings = []
-            
-            for movie_id in sorted(shared_movies):
-                target_user_ratings.append(user_ratings[movie_id])
-                other_user_ratings.append(other_ratings[movie_id])
-                
             if algorithm == 'pearson':
                 similarity = self.algorithm_service.pearson_correlation(
-                    target_user_ratings,
-                    other_user_ratings
-                )    
-            else:
-                similarity = self.algorithm_service.euclidean_distance(
                     target_user_ratings, 
                     other_user_ratings
                 )
+            else:
+                similarity = self.algorithm_service.euclidean_distance(
+                    target_user_ratings,
+                    other_user_ratings
+                )
+                
+            similarity = round(similarity, 4) # I round the score to 4 decimal points
+        
+        self.similarity_cache[key] = similarity
             
-            similarities[other_user_id] = round(similarity, 4) # I round the score to 4 decimal points
+        return similarity
+
+    def get_similar_users(self, user_id, algorithm=None):
+        similarities = {}
+
+        for other_user_id in self.ratings_by_user:
+            if other_user_id == user_id: # Skip comparing user with themselves
+                continue
             
-        sorted_similarity_list = sorted(similarities.items(), key=lambda x: x[1], reverse=True) # Here I sort the similarity scores in descending order
+            similarity_score = self.get_similarity_and_check_cache(user_id, other_user_id, algorithm)
             
+            if similarity_score > 0:
+                similarities[other_user_id] = similarity_score
+                
+        sorted_similarity_list = sorted(
+            similarities.items(), key=lambda x: x[1], reverse=True
+        )
+        
         result = [
             {
-                "user_id": user_id,
-                "name": self.users[user_id],
-                "similarity_score": similarity_score
-            }
-            for user_id, similarity_score in sorted_similarity_list
+                "user_id": uid,
+                "name": self.users[uid],
+                "similarity_score": score
+            }   
+            for uid, score in sorted_similarity_list
         ]
 
         return result
